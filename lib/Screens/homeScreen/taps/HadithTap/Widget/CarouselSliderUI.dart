@@ -29,7 +29,7 @@ class _CarouselSliderUiState extends State<CarouselSliderUi> {
     return Padding(
       padding: EdgeInsets.only(top: 10, bottom: 10, left: 10, right: 10),
       child: InkWell(
-        onTap: () => Navigator.pushNamed(
+        onTap: Hadith == null ? null : () => Navigator.pushNamed(
           context,
           AppRouts.hadithDetailsRouteNamed,
           arguments: Hadith,
@@ -49,25 +49,34 @@ class _CarouselSliderUiState extends State<CarouselSliderUi> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: [
-                  Expanded(child: Image.asset(AssetsApp.leftCorner)),
-                  SizedBox(height: 15),
-                  Text(
-                    Hadith?.title ?? '',
-                    style: AppStyles.bold24black.copyWith(fontSize: 15),
+                  Image.asset(AssetsApp.leftCorner, width: 28, height: 32, fit: BoxFit.contain),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: Text(
+                        Hadith?.title.trim() ?? '',
+                        textAlign: TextAlign.center,
+                        textDirection: TextDirection.rtl,
+                        style: AppStyles.bold24black.copyWith(fontSize: 16),
+                      ),
+                    ),
                   ),
-                  Expanded(child: Image.asset(AssetsApp.rightCorner)),
+                  Image.asset(AssetsApp.rightCorner, width: 28, height: 32, fit: BoxFit.contain),
                 ],
               ),
               Expanded(
                 child: SingleChildScrollView(
+                  primary: false,
+                  padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
                   child: Text(
                     Hadith?.content ?? '',
-                    style: AppStyles.bold24black.copyWith(fontSize: 20),
-                    textAlign: TextAlign.center,
+                    style: AppStyles.bold24black.copyWith(fontSize: 16, height: 1.5),
+                    textDirection: TextDirection.rtl,
+                    textAlign: TextAlign.right,
                   ),
                 ),
               ),
-              Image.asset(AssetsApp.Mosque),
+              Image.asset(AssetsApp.Mosque, height: 44, fit: BoxFit.contain),
             ],
           ),
         ),
@@ -81,7 +90,7 @@ class _CarouselSliderUiState extends State<CarouselSliderUi> {
     );
     String title = Files.substring(0, Files.indexOf('\n'));
     String content = Files.substring(Files.indexOf('\n'));
-    Hadith = HadithRes(content: content, title: title);
-    setState(() {});
+    if (!mounted) return;
+    setState(() => Hadith = HadithRes(content: content, title: title));
   }
 }

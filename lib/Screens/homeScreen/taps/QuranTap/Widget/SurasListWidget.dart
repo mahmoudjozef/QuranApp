@@ -4,67 +4,88 @@ import 'package:quran_app/Screens/homeScreen/taps/QuranTap/model/shared_preferen
 import 'package:quran_app/utils/AppRouts.dart';
 import 'package:quran_app/utils/AppStyles.dart';
 
-class SurasListWidget extends StatefulWidget {
-  List<int> filterList;
-  SurasListWidget({required this.filterList});
+class SurasListWidget extends StatelessWidget {
+  const SurasListWidget({
+    super.key,
+    required this.filterList,
+    this.onSurahOpened,
+  });
 
-  @override
-  State<SurasListWidget> createState() => _SurasListWidgetState();
-}
-
-class _SurasListWidgetState extends State<SurasListWidget> {
-  int index = 0;
-
-  QuranRes res = QuranRes();
+  final List<int> filterList;
+  final VoidCallback? onSurahOpened;
 
   @override
   Widget build(BuildContext context) {
-
-    return ListView.separated(
+    return SliverList.separated(
+      itemCount: filterList.length,
+      separatorBuilder: (_, _) => const SizedBox(height: 12),
       itemBuilder: (context, index) {
-        int realIndex = widget.filterList[index];
+        final realIndex = filterList[index];
         return InkWell(
-          onTap: () {
-            saveListSura(realIndex);
-            setState(() {
-
-            });
-            Navigator.pushNamed(
+          onTap: () async {
+            await saveListSura(realIndex);
+            if (!context.mounted) return;
+            await Navigator.pushNamed(
               context,
               AppRouts.quranDetailsRouteNamed,
               arguments: realIndex,
             );
+            if (context.mounted) onSurahOpened?.call();
           },
-          child: Row(
-            spacing: 15,
-            children: [
-              Stack(
-                alignment: Alignment.center,
-                children: [
-                  Image.asset('assets/images/sur_number_frame.png'),
-                  Text('${realIndex + 1}', style: AppStyles.bold16white),
-                ],
-              ),
-              Column(
-                children: [
-                  Text(
-                    QuranRes.englishQuranSurahs[realIndex],
-                    style: AppStyles.bold20white,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 3),
+            child: Row(
+              children: [
+                SizedBox(
+                  width: 40,
+                  height: 40,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      Image.asset('assets/images/sur_number_frame.png',
+                        fit: BoxFit.contain,
+                      ),
+                      Text('${realIndex + 1}', style: AppStyles.bold16white),
+                    ],
                   ),
-                  Text(QuranRes.verses[realIndex], style: AppStyles.bold20white),
-                ],
-              ),
-              Spacer(),
-              Text(
-                QuranRes.arabicAuranSuras[realIndex],
-                style: AppStyles.bold20white,
-              ),
-            ],
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  flex: 3,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        QuranRes.englishQuranSurahs[realIndex],
+                        style: AppStyles.bold20white.copyWith(fontSize: 16),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      Text(QuranRes.verses[realIndex],
+                        style: AppStyles.bold16white.copyWith(fontSize: 13),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Flexible(
+                  flex: 2,
+                  child: Align(
+                    alignment: Alignment.centerRight,
+                    child: Text(
+                      QuranRes.arabicAuranSuras[realIndex],
+                      textAlign: TextAlign.right,
+                      style: AppStyles.bold20white.copyWith(fontSize: 17),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         );
       },
-      separatorBuilder: (context, index) => SizedBox(height: 15),
-      itemCount:widget.filterList.length,
     );
   }
 }
