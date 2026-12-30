@@ -36,7 +36,9 @@ class _HomescreenState extends State<Homescreen> {
   Widget build(BuildContext context) {
     var width = MediaQuery.of(context).size.width;
     var height = MediaQuery.of(context).size.height;
-    return Stack(
+    return ColoredBox(
+      color: AppColor.blackColor,
+      child: Stack(
       children: [
         Image.asset(
           images[selectedIndex],
@@ -90,13 +92,19 @@ class _HomescreenState extends State<Homescreen> {
             child: Column(
               spacing: height * 0.02,
               children: [
-                SafeArea(child: Image.asset('assets/images/Logo.png')),
+                SafeArea(
+                  child: SizedBox(
+                    height: (height * 0.18).clamp(70.0, 135.0).toDouble(),
+                    child: Image.asset(AssetsApp.logo, fit: BoxFit.contain),
+                  ),
+                ),
                 Expanded(child: pages[selectedIndex]),
               ],
             ),
           ),
         ),
       ],
+      ),
     );
   }
 
