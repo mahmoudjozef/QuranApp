@@ -46,30 +46,37 @@ class _SebhaTapState extends State<SebhaTap> {
       backgroundColor: Colors.transparent,
       body: LayoutBuilder(
         builder: (context, constraints) {
-          final maxRingWidth =
-              math.min(340.0, math.max(0.0, constraints.maxWidth - 24));
+          final availableHeight = math.max(0.0, constraints.maxHeight - 16);
+          final contentWidth = math.min(480.0, math.max(0.0, constraints.maxWidth - 8));
+          final verseHeight = (availableHeight * 0.10).clamp(32.0, 52.0).toDouble();
+          final stemHeight = (availableHeight * 0.15).clamp(44.0, 84.0).toDouble();
           final ringSize = math.min(
-            maxRingWidth,
-            math.max(160.0, constraints.maxHeight - 144),
+            contentWidth,
+            math.max(145.0, availableHeight - verseHeight - stemHeight - 22),
           );
 
           return SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
             child: Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 360),
+                constraints: BoxConstraints(
+                  maxWidth: contentWidth,
+                  minHeight: availableHeight,
+                ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
                     Image.asset(
                       AssetsApp.textSebhaBody,
-                      height: 42,
+                      height: verseHeight,
+                      width: contentWidth * 0.96,
                       fit: BoxFit.contain,
                     ),
                     const SizedBox(height: 8),
                     Image.asset(
                       AssetsApp.SebhaBody2,
-                      height: 64,
+                      height: stemHeight,
                       fit: BoxFit.contain,
                     ),
                     const SizedBox(height: 8),
